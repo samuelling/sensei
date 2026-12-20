@@ -292,3 +292,24 @@ nav { flex-wrap: wrap; }
 img.snap { display: block; max-width: 100%; max-height: 40vh; margin: 8px auto; border-radius: 10px; border: 1px solid var(--rule); }
 .snap-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
 .sk .sk-photo { margin-top: 4px; opacity: .9; }
+
+/* "Look at": museum pictures under a critique */
+.refs-named { margin: -4px 0 6px; }
+.refs-strip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 6px; scroll-snap-type: x proximity; }
+.ref-thumb { flex: 0 0 auto; width: 150px; padding: 0; border-radius: 10px; overflow: hidden; background: var(--sheet); text-align: left; scroll-snap-align: start; }
+.ref-thumb img { display: block; width: 150px; height: 150px; object-fit: cover; background: var(--rule); }
+.ref-thumb span { display: block; padding: 5px 8px 7px; font-size: 12px; line-height: 1.25; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.refs-credit a { color: inherit; }
+.ref-viewer { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 18, 15, .97); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #eee; display: grid; grid-template-rows: 1fr auto; }
+.ref-viewer .rv-pic { min-height: 0; display: flex; align-items: center; justify-content: center; padding: 48px 56px 8px; overflow: hidden; cursor: zoom-in; }
+.ref-viewer .rv-pic img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 4px 30px rgba(0,0,0,.5); }
+.ref-viewer .rv-pic.zoom { overflow: auto; display: block; padding: 0; cursor: zoom-out; }
+.ref-viewer .rv-pic.zoom img { max-width: none; max-height: none; }
+.ref-viewer .rv-cap { padding: 10px 20px 18px; max-width: 760px; margin: 0 auto; font-size: 14px; line-height: 1.4; text-align: center; }
+.ref-viewer .rv-cap .muted { color: #aaa; }
+.ref-viewer .rv-cap a { color: #f1c9b5; }
+.ref-viewer .rv-why { margin: 6px 0; color: #ddd; }
+.ref-viewer button { position: absolute; background: rgba(255,255,255,.1); color: #fff; border: 0; font-size: 28px; line-height: 1; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.ref-viewer .rv-x { top: 10px; right: 10px; }
+.ref-viewer .rv-prev { left: 8px; top: 45%; }
+.ref-viewer .rv-next { right: 8px; top: 45%; }

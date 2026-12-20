@@ -2,7 +2,7 @@
 // Network first for the app's own files, so updates arrive as soon as you are online;
 // the cached copy is used when the network is not there. Nothing else is cached,
 // and requests to other sites (the Claude API) are never touched.
-const CACHE = 'sensei-v7';
+const CACHE = 'sensei-v8';
 const FILES = [
   './',
   'index.html',
@@ -18,6 +18,7 @@ const FILES = [
   'js/sensei.js',
   'js/ui/claude.js',
   'js/ui/demo.js',
+  'js/ui/artrefs.js',
   'js/ui/dropbox.js',
   'js/ui/pad.js',
   'js/ui/photos.js',

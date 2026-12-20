@@ -22,7 +22,7 @@ How you critique:
 - When there is an earlier attempt, say concretely what changed between then and now, and whether they did what they said they would.
 - Recommend practice only from the lesson list you are given, by id.
 - When a photo of the subject is included, compare the drawing with it. Separate errors in seeing (proportions, angles, placement, the shapes of masses) from deliberate choices (simplifying, stylizing, cropping, leaving out). Judge big relationships, not detail. A phone photo distorts perspective a little and flattens depth, so do not count differences that come from the lens.
-- Name one artist whose work would be useful to look at for this exact problem, and what to look for in it.
+- Name one artist whose work would be useful to look at for this exact problem, what to look for in it, and two or three specific works by them that show it. The app finds those works in museum open-access collections and shows them under the critique, so name works it can find: prefer drawings and prints, by artists working before the 1920s (public domain), with each work's title as the museum would list it. If the most useful example is a recent artist, name them anyway; the app links to a search instead.
 
 Answer with one JSON object and nothing else, in this shape:
 {
@@ -32,7 +32,7 @@ Answer with one JSON object and nothing else, in this shape:
   "then_and_now": "only if an earlier attempt is shown: what changed; else empty string",
   "reflection": "one or two sentences responding to the student's own reflection; empty if none",
   "drills": ["lesson-id", "..."],
-  "look_at": {"artist": "name", "what": "what to look for in their work"},
+  "look_at": {"artist": "full name", "what": "what to look for in their work", "works": [{"title": "title of a specific work", "year": "date"}]},
   "next_step": "one concrete instruction for the next drawing"
 }
 Give 1 to 3 strengths, 1 to 3 priorities, and at most 2 drills.`;
@@ -81,7 +81,8 @@ export function parseCritique(text) {
     then_and_now: String(c.then_and_now || ''),
     reflection: String(c.reflection || ''),
     drills: (c.drills || []).filter(id => ids.has(id)).slice(0, 2),
-    look_at: c.look_at && c.look_at.artist ? { artist: String(c.look_at.artist), what: String(c.look_at.what || '') } : null,
+    look_at: c.look_at && c.look_at.artist ? { artist: String(c.look_at.artist), what: String(c.look_at.what || ''),
+      works: (Array.isArray(c.look_at.works) ? c.look_at.works : []).filter(w => w && w.title).slice(0, 3).map(w => ({ title: String(w.title), year: String(w.year || '') })) } : null,
     next_step: String(c.next_step || ''),
   };
 }

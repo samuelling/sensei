@@ -3,6 +3,7 @@ import { CURRICULUM, TIERS, PATH } from './core/curriculum.js';
 import { PROJECTS, QUESTIONS, HABITS, projectById } from './core/studio.js';
 import { MODELS, liveLessons } from './core/critique.js';
 import { claudeSettings, critique, testKey, askTeacher, askExaminer } from './ui/claude.js';
+import { hydrateRefs } from './ui/artrefs.js';
 import * as T from './core/teacher.js';
 import { putPhoto, getPhoto, shrink, dataUrlToBlob } from './ui/photos.js';
 import { dropbox, connect as dbxConnect, finishConnect, upload, download, disconnect as dbxDisconnect } from './ui/dropbox.js';
@@ -371,6 +372,11 @@ function practise(id, reps) {
 // Everything except critique runs on the device. "Offline mode" is a promise that
 // nothing leaves it; critiques asked for then (or with no connection) wait in a queue.
 const isOnline = () => state.settings.online !== false && navigator.onLine;
+// "Look at" pictures: fill any critique's reference strip as soon as it is on the page,
+// wherever it was put (sketchbook, project end, studies); try again when back online.
+const fillRefs = () => hydrateRefs(document, isOnline);
+new MutationObserver(() => { if (document.querySelector('.refs[data-look]:not([data-done])')) fillRefs(); }).observe(document.body, { childList: true, subtree: true });
+addEventListener('online', fillRefs);
 const queued = () => [...state.projects, ...state.sketches].filter(x => x.critiqueQueued && !x.critique);
 function toast(html, ms = 5000) {
   const t = $('#toast'); t.innerHTML = html; t.hidden = false;
@@ -420,10 +426,10 @@ function critiqueHTML(c) {
   return `<div class="crit">
     <p class="c-sum">${esc(c.summary)}</p>
     ${c.priorities.length ? `<h4>Work on</h4><ol class="c-pri">${c.priorities.map(p => `<li><b>${esc(p.issue)}</b> <span class="muted">${esc(p.why)}</span><div class="c-try">→ ${esc(p.try)}</div></li>`).join('')}</ol>` : ''}
+    ${c.look_at ? `<h4>Look at</h4><p><b>${esc(c.look_at.artist)}</b>: ${esc(c.look_at.what)}</p><div class="refs" data-look="${esc(JSON.stringify(c.look_at))}"></div>` : ''}
     ${c.strengths.length ? `<h4>Working</h4><ul>${li(c.strengths)}</ul>` : ''}
     ${c.then_and_now ? `<h4>Then and now</h4><p>${esc(c.then_and_now)}</p>` : ''}
     ${c.reflection ? `<h4>On your reflection</h4><p>${esc(c.reflection)}</p>` : ''}
-    ${c.look_at ? `<h4>Look at</h4><p><b>${esc(c.look_at.artist)}</b>: ${esc(c.look_at.what)}</p>` : ''}
     ${c.next_step ? `<p class="c-next"><b>Next drawing:</b> ${esc(c.next_step)}</p>` : ''}
     ${c.drills.length ? `<div class="c-drills">${c.drills.map(id => { const l = lessons.find(x => x.id === id); return l ? `<button data-drill="${l.exercise}">Practise: ${esc(l.name)}</button>` : ''; }).join('')}</div>` : ''}
     <div class="small muted">Critique by Claude. It sees only the image and what you wrote, and can be wrong.</div>
@@ -618,7 +624,7 @@ function renderWorkshop() {
   $('#net-mode').value = state.settings.online === false ? 'off' : 'on';
   const nq = queued().length;
   $('#net-state').textContent = `${navigator.onLine ? 'This device is online.' : 'This device has no connection.'} The app itself works either way.${nq ? ` ${nq} critique${nq > 1 ? 's' : ''} queued.` : ''}`;
-  $('#net-mode').onchange = e => { state.settings.online = e.target.value === 'on'; save(); renderNet(); drainQueue(); renderWorkshop(); };
+  $('#net-mode').onchange = e => { state.settings.online = e.target.value === 'on'; save(); renderNet(); drainQueue(); renderWorkshop(); fillRefs(); };
   $('#ck-ws').value = claudeSettings.workspace;
   $('#ck-ws').onchange = e => { claudeSettings.workspace = e.target.value; $('#ck-status').textContent = e.target.value.trim() ? 'Workspace saved. Tap Test.' : 'Workspace cleared.'; };
   $('#ck-model').value = claudeSettings.model;
